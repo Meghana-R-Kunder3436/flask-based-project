@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BlogHub - Share Your Stories</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Lora:wght@400;600&family=Playfair+Display:wght@700;800&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+<body>
+
+<!-- Modern Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+    <div class="container-lg">
+        <a class="navbar-brand fw-bold" href="/">
+            <i class="fas fa-feather"></i> BlogHub
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <form action="/search" method="get" class="search-form">
+                    <input class="form-control search-input" type="search" name="q" placeholder="Search stories...">
+                    <button class="btn btn-search" type="submit"><i class="fas fa-search"></i></button>
+                </form>
+
+                {% if session.get("user_id") %}
+                    <div class="user-menu">
+                        <span class="user-name">{{ session["username"] }}</span>
+                    </div>
+                    <a class="btn btn-primary btn-sm" href="/create"><i class="fas fa-pen-fancy"></i> Write</a>
+                    <a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i></a>
+                {% else %}
+                    <a class="btn btn-outline-primary btn-sm" href="/login">Sign In</a>
+                    <a class="btn btn-primary btn-sm" href="/register">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="main-content">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- Popup Modal -->
+<div id="popupOverlay" class="popup-overlay">
+    <div class="popup-container">
+        <button class="popup-close" onclick="closePopup()">&times;</button>
+        <div class="popup-header">
+            <h2 id="popupTitle">Alert</h2>
+        </div>
+        <div class="popup-body">
+            <p id="popupMessage">This is a popup message</p>
+        </div>
+        <div class="popup-footer">
+            <button class="btn btn-primary" id="popupConfirm" onclick="confirmPopup()">Confirm</button>
+            <button class="btn btn-secondary" onclick="closePopup()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Success Popup -->
+<div id="successPopup" class="success-popup">
+    <div class="success-content">
+        <div class="success-icon">✓</div>
+        <p id="successMessage">Operation successful!</p>
+    </div>
+</div>
+
+<script>
+    let popupCallback = null;
+
+    function showPopup(title, message, confirmText = 'Confirm', callback = null) {
+        document.getElementById('popupTitle').textContent = title;
+        document.getElementById('popupMessage').textContent = message;
+        document.getElementById('popupConfirm').textContent = confirmText;
+        document.getElementById('popupOverlay').style.display = 'flex';
+        popupCallback = callback;
+    }
+
+    function closePopup() {
+        document.getElementById('popupOverlay').style.display = 'none';
+        popupCallback = null;
+    }
+
+    function confirmPopup() {
+        if (popupCallback) {
+            popupCallback();
+        }
+        closePopup();
+    }
+
+    function showSuccessPopup(message) {
+        document.getElementById('successMessage').textContent = message;
+        const popup = document.getElementById('successPopup');
+        popup.style.display = 'flex';
+        setTimeout(() => {
+            popup.style.display = 'none';
+        }, 3000);
+    }
+
+    // Close popup when clicking outside
+    document.getElementById('popupOverlay').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closePopup();
+        }
+    });
+
+    // Keyboard support
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closePopup();
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
